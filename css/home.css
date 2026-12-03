@@ -1,0 +1,274 @@
+/* ================= HERO BANNER GỌN GÀNG & CĂN GIỮA ================= */
+.hero {
+    margin-top: 96px;
+    min-height: 520px; /* Thu gọn chiều cao vừa mắt, không bị quá to */
+    padding: 64px 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center; /* Căn giữa toàn bộ chữ trong banner */
+    overflow: hidden;
+    border-bottom: 2px solid var(--soft-yellow);
+}
+
+/* Lớp 1: Ảnh nền làm mờ nhẹ */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    background: url('../images/bg.jpg') center/cover no-repeat;
+    filter: blur(3px);
+    z-index: 0;
+}
+
+/* Lớp 2: Lớp phủ Gradient vàng nhạt */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 253, 245, 0.90) 0%,
+        rgba(254, 243, 199, 0.84) 55%,
+        rgba(253, 230, 138, 0.80) 100%
+    );
+    z-index: 1;
+}
+
+/* Lớp 3: Nội dung chữ & nút bấm nổi lên trên và căn giữa */
+.hero .container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.hero-content {
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: #ffffff;
+    border: 1.5px solid var(--warm-gold);
+    color: var(--deep-amber);
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+.hero h2 {
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--hub-blue);
+    margin-bottom: 18px;
+}
+
+.hero h2 span {
+    color: var(--accent-red);
+}
+
+.hero p {
+    font-size: 1.08rem;
+    color: var(--text-dark);
+    margin: 0 auto 30px;
+    max-width: 660px;
+    font-weight: 500;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center; /* Căn giữa 2 nút bấm */
+    flex-wrap: wrap;
+}
+
+.btn-gold {
+    background: linear-gradient(135deg, var(--warm-gold), #D97706);
+    color: #FFFFFF;
+    padding: 14px 30px;
+    border-radius: 50px;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.3);
+    transition: transform 0.2s;
+}
+
+.btn-gold:hover {
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background: #ffffff;
+    border: 2px solid var(--deep-amber);
+    color: var(--deep-amber);
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-weight: 700;
+    transition: transform 0.2s;
+}
+
+.btn-outline:hover {
+    transform: translateY(-2px);
+}
+
+/* ================= PHẦN GIỚI THIỆU (ẢNH TRÁI - CHỮ PHẢI CÂN ĐỐI) ================= */
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.about-img {
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    border: 5px solid #f7c436;
+}
+
+.about-img img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    display: block;
+}
+
+.about-text h3 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--deep-amber);
+    margin-bottom: 16px;
+}
+
+.about-text p {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    text-align: justify;
+    line-height: 1.7;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.stat-box {
+    background: #FFFFFF;
+    padding: 18px 12px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border-bottom: 3px solid var(--warm-gold);
+}
+
+.stat-box h4 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent-red);
+}
+
+.stat-box span {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* ================= HOẠT ĐỘNG ĐỘNG (TẢI TỪ DATABASE) ================= */
+.activities-section {
+    background-color: var(--bg-secondary);
+}
+
+.activities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 28px;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    background: #FFFFFF;
+    border: 2px dashed var(--warm-gold);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-state h4 {
+    color: var(--deep-amber);
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.activity-card {
+    background: #FFFFFF;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--soft-yellow);
+    transition: transform 0.3s;
+}
+
+.activity-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.activity-img {
+    height: 220px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.activity-body {
+    padding: 24px;
+}
+
+.activity-team-tag {
+    display: inline-block;
+    background: #FEF3C7;
+    color: var(--deep-amber);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-bottom: 10px;
+}
+
+.activity-body h4 {
+    font-size: 1.2rem;
+    color: var(--hub-blue);
+    margin-bottom: 10px;
+}
+
+.activity-body p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    white-space: pre-line;
+}
+
+@media (max-width: 900px) {
+    .hero {
+        min-height: 440px;
+        padding: 48px 0;
+    }
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .about-img img {
+        height: 280px;
+    }
+}
