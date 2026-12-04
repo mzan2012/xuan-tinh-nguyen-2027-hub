@@ -1,47 +1,240 @@
-.admin-box {
-    max-width: 720px;
-    margin: 0 auto;
-    background: #FFFFFF;
-    padding: 40px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--soft-yellow);
-    border-top: 5px solid var(--hub-blue);
+/* ================= TRANG CỔNG ĐỘI TRƯỞNG (QUẢN TRỊ) ================= */
+.admin-section {
+    padding: 56px 0 84px;
 }
 
-.admin-header-bar {
+.admin-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 40px 44px;
+    box-shadow: 0 14px 38px rgba(180, 83, 9, 0.08);
+    border: 1.5px solid var(--soft-yellow);
+    border-top: 6px solid var(--hub-blue);
+    margin: 0 auto;
+}
+
+.login-wrapper {
+    max-width: 520px;
+}
+
+.post-wrapper {
+    max-width: 780px;
+}
+
+.admin-card h3 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--hub-blue);
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.admin-subtitle {
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    line-height: 1.5;
+}
+
+/* Thanh chào mừng & nút Đăng xuất ở đầu khung đăng bài */
+.admin-topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 16px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid var(--soft-yellow);
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 2px solid var(--soft-yellow);
+}
+
+.user-greeting h4 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--hub-blue);
+    margin-bottom: 4px;
+}
+
+.user-greeting h4 span {
+    color: var(--accent-red);
+}
+
+.user-greeting p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
 }
 
 .btn-logout {
     background: #FEE2E2;
-    color: #991B1B;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-weight: 600;
+    color: var(--accent-red);
+    border: 1.5px solid #FECACA;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+    background: var(--accent-red);
+    color: #FFFFFF;
+}
+
+/* ================= CÁC Ô NHẬP LIỆU FORM ================= */
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--hub-blue);
+    margin-bottom: 8px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid #E5E7EB;
+    background: #FFFDF9;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--warm-gold);
+    background: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+}
+
+/* Khung chọn nhiều file ảnh */
+.file-upload-box {
+    border: 2px dashed var(--warm-gold);
+    background: #FFFBEB;
+    border-radius: 14px;
+    padding: 16px;
+    transition: background 0.2s ease;
+}
+
+.file-upload-box:hover {
+    background: #FEF3C7;
+}
+
+.file-upload-box input[type="file"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.92rem;
+    color: var(--text-dark);
     cursor: pointer;
 }
 
-textarea.form-control {
-    min-height: 140px;
-    resize: vertical;
+.file-hint {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--deep-amber);
 }
 
-.btn-gold-submit {
+/* Lưới xem trước ảnh thu nhỏ trước khi đăng */
+.preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.preview-grid img {
     width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, var(--warm-gold), #D97706);
-    color: #FFFFFF;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--soft-yellow);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Nút bấm gửi form */
+.btn-primary-submit {
+    width: 100%;
+    padding: 15px 24px;
     border: none;
     border-radius: 50px;
+    background: linear-gradient(135deg, var(--accent-red) 0%, #991B1B 100%);
+    color: #FFFFFF;
     font-family: inherit;
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
+    margin-top: 6px;
+    box-shadow: 0 8px 20px rgba(200, 16, 46, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-primary-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(200, 16, 46, 0.3);
+}
+
+.btn-primary-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Hộp thông báo lỗi / thành công */
+.alert-box {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.alert-error {
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1.5px solid #FECACA;
+}
+
+.alert-success {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1.5px solid #A7F3D0;
+}
+
+/* ================= RESPONSIVE TRÊN ĐIỆN THOẠI ================= */
+@media (max-width: 640px) {
+    .admin-card {
+        padding: 28px 20px;
+    }
+
+    .admin-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .btn-logout {
+        align-self: flex-end;
+    }
 }

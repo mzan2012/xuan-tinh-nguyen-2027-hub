@@ -6,8 +6,9 @@
     <title>Cổng Đội trưởng | Xuân Tình Nguyện 2027 - HUB</title>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/dang-ky.css">
-    <link rel="stylesheet" href="css/quan-tri.css">
+    <link rel="stylesheet" href="css/quantri.css">
+    <!-- Thư viện Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -16,16 +17,16 @@
             <a href="index.html" class="brand">
                 <img src="images/TRƯỜNG - HSV.png" alt="Logo Xuân Tình Nguyện HUB" class="brand-logo">
                 <div class="brand-text">
-                    <h1>Xuân Tình Nguyện 2027</h1>
-                    <span>Hội Sinh viên Trường ĐH Ngân hàng TP.HCM</span>
+                    <h1>HỘI SINH VIÊN VIỆT NAM</h1>
+                    <h1>TRƯỜNG ĐẠI HỌC NGÂN HÀNG TP. HCM</h1>
                 </div>
             </a>
             <button type="button" class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Mở menu">☰</button>
             <nav class="nav-links">
-                <a href="index.html">Trang chủ</a>
+                <a href="index.html" class="active">Trang chủ</a>
                 <a href="ban-chi-huy.html">Ban Chỉ huy</a>
                 <a href="doi-hinh.html">Các Đội hình</a>
-                <a href="quan-tri.html" class="active">Cổng Đội trưởng</a>
+                <a href="quan-tri.html">Cổng Đội trưởng</a>
                 <a href="dang-ky.html" class="btn-cta">Đăng ký Chiến sĩ</a>
             </nav>
         </div>
@@ -33,37 +34,42 @@
 
     <div class="page-banner">
         <div class="container">
-            <h2>CỔNG QUẢN TRỊ DÀNH CHO ĐỘI TRƯỞNG</h2>
-            <p>Đăng nhập bằng tài khoản được Ban Chỉ huy cấp để đăng tải hình ảnh và thông tin hoạt động của đội hình</p>
+            <h2>CỔNG QUẢN TRỊ ĐỘI TRƯỞNG</h2>
+            <p>Khu vực dành riêng cho Ban Chỉ huy chiến dịch và Đội trưởng các đội hình cập nhật tin tức, hình ảnh hoạt động</p>
         </div>
     </div>
 
-    <section>
+    <section class="admin-section">
         <div class="container">
-            <!-- KHUNG 1: ĐĂNG NHẬP -->
-            <div id="loginBox" class="admin-box">
-                <h3 style="color: var(--hub-blue); margin-bottom: 20px; text-align: center;">Đăng nhập Ban Chỉ huy Đội</h3>
+
+            <!-- ================= KHUNG 1: ĐĂNG NHẬP ================= -->
+            <div id="loginBox" class="admin-card login-wrapper">
+                <h3>Đăng nhập Ban Chỉ huy Đội</h3>
+                <p class="admin-subtitle">Sử dụng tài khoản email đội hình được Ban Chỉ huy chiến dịch cấp để truy cập</p>
+
                 <div id="loginAlert" class="alert-box"></div>
 
                 <form id="loginForm">
                     <div class="form-group">
-                        <label>Email Đội trưởng <span>*</span></label>
-                        <input type="email" id="adminEmail" class="form-control" placeholder="doitruong.xuansechia@hub.edu.vn" required>
+                        <label for="adminEmail">Email Đội trưởng *</label>
+                        <input type="email" id="adminEmail" placeholder="Ví dụ: dhlinhxuanxtn2027@gmail.com" required>
                     </div>
+
                     <div class="form-group">
-                        <label>Mật khẩu <span>*</span></label>
-                        <input type="password" id="adminPassword" class="form-control" placeholder="Nhập mật khẩu" required>
+                        <label for="adminPassword">Mật khẩu *</label>
+                        <input type="password" id="adminPassword" placeholder="Nhập mật khẩu truy cập" required>
                     </div>
-                    <button type="submit" class="btn-submit">Đăng nhập hệ thống</button>
+
+                    <button type="submit" class="btn-primary-submit">Đăng nhập hệ thống</button>
                 </form>
             </div>
 
-            <!-- KHUNG 2: ĐĂNG HOẠT ĐỘNG (CHỈ HIỆN SAU KHI ĐĂNG NHẬP THÀNH CÔNG) -->
-            <div id="postActivityBox" class="admin-box" style="display: none;">
-                <div class="admin-header-bar">
-                    <div>
-                        <strong style="color: var(--hub-blue);">Xin chào, <span id="userEmailDisplay"></span></strong>
-                        <p style="font-size: 0.85rem; color: var(--text-muted);">Hoạt động sau khi đăng sẽ hiển thị trực tiếp ngoài Trang chủ</p>
+            <!-- ================= KHUNG 2: ĐĂNG BÀI HOẠT ĐỘNG (HIỆN KHI ĐÃ ĐĂNG NHẬP) ================= -->
+            <div id="postActivityBox" class="admin-card post-wrapper" style="display: none;">
+                <div class="admin-topbar">
+                    <div class="user-greeting">
+                        <h4>Xin chào, <span id="userEmailDisplay">Đội trưởng</span></h4>
+                        <p>Hoạt động sau khi đăng sẽ hiển thị trực tiếp ngoài Trang chủ</p>
                     </div>
                     <button type="button" id="btnLogout" class="btn-logout">Đăng xuất</button>
                 </div>
@@ -72,38 +78,46 @@
 
                 <form id="activityForm">
                     <div class="form-group">
-                        <label>Đội hình thực hiện <span>*</span></label>
-                        <select id="activityTeam" class="form-control" required>
-                            <option value="Đội hình Xuân Sẻ Chia">Đội hình Xuân Sẻ Chia</option>
-                            <option value="Đội hình Xuân Chiến Sĩ">Đội hình Xuân Chiến Sĩ</option>
-                            <option value="Đội hình Tết Văn Minh">Đội hình Tết Văn Minh</option>
-                            <option value="Đội hình Truyền thông">Đội hình Truyền thông</option>
-                            <option value="Đội hình Hậu cần - Tài chính">Đội hình Hậu cần - Tài chính</option>
+                        <label for="activityTeam">Đội hình thực hiện *</label>
+                        <select id="activityTeam" required>
+                            <option value="">-- Chọn đội hình của bạn --</option>
+                            <option value="Ban Chỉ huy Chiến dịch">Ban Chỉ huy Chiến dịch</option>
+                            <option value="Đội hình Thường trực Phường Linh Xuân">Đội hình Thường trực Phường Linh Xuân</option>
+                            <option value="Đội hình Thường trực Phường Hiệp Bình">Đội hình Thường trực Phường Hiệp Bình</option>
+                            <option value="Đội hình Thường trực Phường Tăng Nhơn Phú">Đội hình Thường trực Phường Tăng Nhơn Phú</option>
+                            <option value="Đội hình Thường trực Phường Phước Long">Đội hình Thường trực Phường Phước Long</option>
+                            <option value="Đội hình Hậu cần">Đội hình Hậu cần</option>
+                            <option value="Đội hình Phóng viên">Đội hình Phóng viên</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label>Tiêu đề hoạt động <span>*</span></label>
-                        <input type="text" id="activityTitle" class="form-control" placeholder="Ví dụ: Thăm hỏi và trao quà Tết tại Mái ấm Hoa Hồng" required>
+                        <label for="activityTitle">Tiêu đề hoạt động *</label>
+                        <input type="text" id="activityTitle" placeholder="Ví dụ: Ngày hội Nghìn bánh chưng xanh tại phường Linh Xuân" required>
                     </div>
 
                     <div class="form-group">
-                        <label>Hình ảnh hoạt động (JPG, PNG) <span>*</span></label>
-                        <input type="file" id="activityImage" class="form-control" accept="image/*" required>
+                        <label for="activityImage">Hình ảnh hoạt động (Giữ phím Ctrl để chọn nhiều ảnh JPG, PNG) *</label>
+                        <div class="file-upload-box">
+                            <input type="file" id="activityImage" accept="image/*" multiple required>
+                            <span class="file-hint" id="fileCountHint">Chưa có ảnh nào được chọn (Hỗ trợ chọn nhiều ảnh cùng lúc)</span>
+                        </div>
+                        <div id="imagePreviewGrid" class="preview-grid"></div>
                     </div>
 
                     <div class="form-group">
-                        <label>Nội dung / Mô tả hoạt động <span>*</span></label>
-                        <textarea id="activityContent" class="form-control" placeholder="Nhập nội dung chi tiết, thời gian, địa điểm và ý nghĩa hoạt động..." required></textarea>
+                        <label for="activityContent">Nội dung chi tiết hoạt động *</label>
+                        <textarea id="activityContent" rows="5" placeholder="Mô tả thời gian, địa điểm, ý nghĩa và các phần việc nổi bật của đội hình..." required></textarea>
                     </div>
 
-                    <button type="submit" id="btnPublish" class="btn-gold-submit">Đăng tải Hoạt động lên Website</button>
+                    <button type="submit" id="btnPublish" class="btn-primary-submit">Đăng tải Hoạt động lên Website</button>
                 </form>
             </div>
+
         </div>
     </section>
 
-   <footer>
+     <footer>
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-about">
@@ -135,8 +149,44 @@
         </div>
     </footer>
 
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/app.js"></script>
+    <script>
+        // Hiển thị xem trước (preview) các ảnh đã chọn trước khi bấm đăng
+        const imgInput = document.getElementById('activityImage');
+        const previewGrid = document.getElementById('imagePreviewGrid');
+        const fileCountHint = document.getElementById('fileCountHint');
+        const actForm = document.getElementById('activityForm');
+
+        if (imgInput && previewGrid) {
+            imgInput.addEventListener('change', () => {
+                previewGrid.innerHTML = '';
+                const files = Array.from(imgInput.files);
+                if (files.length === 0) {
+                    fileCountHint.textContent = 'Chưa có ảnh nào được chọn (Hỗ trợ chọn nhiều ảnh cùng lúc)';
+                    return;
+                }
+                fileCountHint.textContent = `Đã chọn ${files.length} hình ảnh sẵn sàng tải lên`;
+                files.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        previewGrid.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+        }
+
+        if (actForm) {
+            actForm.addEventListener('reset', () => {
+                setTimeout(() => {
+                    if (previewGrid) previewGrid.innerHTML = '';
+                    if (fileCountHint) fileCountHint.textContent = 'Chưa có ảnh nào được chọn (Hỗ trợ chọn nhiều ảnh cùng lúc)';
+                }, 50);
+            });
+        }
+    </script>
+
 </body>
 </html>
