@@ -4,6 +4,18 @@ const SUPABASE_ANON_KEY = 'sb_publishable_O0GtMlPJUo2u6DIXQrP_Tg_z7BdBJvV';
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Bản đồ phân quyền tài khoản Email -> Tên Đội hình tương ứng
+const SUPER_ADMIN_EMAIL = 'bchxtn2027@gmail.com';
+const EMAIL_TO_TEAM_MAP = {
+    'bchxtn2027@gmail.com': 'Ban Chỉ huy Chiến dịch',
+    'dhlinhxuanxtn2027@gmail.com': 'Đội hình Thường trực Phường Linh Xuân',
+    'dhhiepbinhxtn2027@gmail.com': 'Đội hình Thường trực Phường Hiệp Bình',
+    'dhtangnhonphuxtn2027@gmail.com': 'Đội hình Thường trực Phường Tăng Nhơn Phú',
+    'dhphuoclongxtn2027@gmail.com': 'Đội hình Thường trực Phường Phước Long',
+    'dhhaucanxtn2027@gmail.com': 'Đội hình Hậu cần',
+    'dhphongvienxtn2027@gmail.com': 'Đội hình Phóng viên'
+};
+
 // Hàm tiện ích hiển thị thông báo
 function showAlert(elementId, message, type) {
     const el = document.getElementById(elementId);
@@ -11,6 +23,17 @@ function showAlert(elementId, message, type) {
     el.textContent = message;
     el.className = `alert-box ${type === 'error' ? 'alert-error' : 'alert-success'}`;
     el.style.display = 'block';
+}
+
+// Hàm tách mảng URL ảnh từ dữ liệu bài viết
+function parseImageUrls(rawImageUrl) {
+    if (!rawImageUrl) return [];
+    try {
+        const parsed = JSON.parse(rawImageUrl);
+        return Array.isArray(parsed) ? parsed : [rawImageUrl];
+    } catch (e) {
+        return [rawImageUrl];
+    }
 }
 
 // ================= 1. TẢI HOẠT ĐỘNG RA TRANG CHỦ & MỞ XEM CHI TIẾT =================
@@ -32,7 +55,6 @@ function openArticleModal(item, imageUrls, dateText) {
         `;
         document.body.appendChild(modal);
 
-        // Đóng modal khi bấm nút X hoặc bấm ra vùng tối bên ngoài
         modal.addEventListener('click', (e) => {
             if (e.target === modal || e.target.id === 'closeArticleModal') {
                 modal.classList.remove('open');
@@ -69,25 +91,14 @@ async function loadActivities() {
         return;
     }
 
-    // Nếu chưa có hoạt động nào thì giữ nguyên khung thông báo trống
     if (!data || data.length === 0) return;
 
     container.innerHTML = '';
     data.forEach(item => {
-        // Lấy danh sách URL ảnh (hỗ trợ cả bài cũ 1 ảnh và bài mới nhiều ảnh)
-        let imageUrls = [];
-        try {
-            const parsed = JSON.parse(item.image_url);
-            imageUrls = Array.isArray(parsed) ? parsed : [item.image_url];
-        } catch (e) {
-            imageUrls = [item.image_url];
-        }
-
-        // Định dạng ngày đăng
+        const imageUrls = parseImageUrls(item.image_url);
         const dateObj = item.created_at ? new Date(item.created_at) : new Date();
         const dateText = dateObj.toLocaleDateString('vi-VN');
 
-        // Huy hiệu đếm số lượng ảnh nếu bài có từ 2 ảnh trở lên
         const badgeHTML = imageUrls.length > 1
             ? `<span class="photo-count-badge">📷 +${imageUrls.length} ảnh</span>`
             : '';
@@ -112,91 +123,153 @@ async function loadActivities() {
             </div>
         `;
 
-        // Bấm vào bài viết để mở xem toàn bộ nội dung và tất cả hình ảnh
         card.addEventListener('click', () => openArticleModal(item, imageUrls, dateText));
-
         container.appendChild(card);
     });
 }
 
-// ================= 2. ĐĂNG KÝ CHIẾN SĨ (CHẶN TRÙNG MSSV) =================
-const volunteerForm = document.getElementById('volunteerForm');
-if (volunteerForm) {
-    volunteerForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('btnSubmitRegister');
-        btn.disabled = true;
-        btn.textContent = 'Đang kiểm tra thông tin...';
-
-        const fullName = document.getElementById('fullName').value.trim();
-        const mssv = document.getElementById('mssv').value.trim().toUpperCase();
-        const className = document.getElementById('className').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const teamName = document.getElementById('teamSelect').value;
-
-        try {
-            // Bước A: Kiểm tra xem MSSV này đã từng đăng ký đội hình nào chưa
-            const { data: existing, error: checkError } = await supabaseClient
-                .from('volunteers')
-                .select('team_name')
-                .eq('mssv', mssv)
-                .maybeSingle();
-
-            if (checkError) throw checkError;
-
-            if (existing) {
-                showAlert(
-                    'registerAlert',
-                    `Đăng ký không thành công! MSSV ${mssv} đã đăng ký tham gia tại "${existing.team_name}". Mỗi chiến sĩ chỉ được hoạt động ở 01 đội hình duy nhất.`,
-                    'error'
-                );
-                btn.disabled = false;
-                btn.textContent = 'Xác nhận Đăng ký Chiến sĩ';
-                return;
-            }
-
-            // Bước B: Nếu chưa tồn tại, tiến hành lưu vào Database
-            const { error: insertError } = await supabaseClient
-                .from('volunteers')
-                .insert([{
-                    full_name: fullName,
-                    mssv: mssv,
-                    class_name: className,
-                    phone: phone,
-                    team_name: teamName
-                }]);
-
-            if (insertError) throw insertError;
-
-            showAlert(
-                'registerAlert',
-                `Chúc mừng chiến sĩ ${fullName} (${mssv}) đã đăng ký thành công vào ${teamName}!`,
-                'success'
-            );
-            volunteerForm.reset();
-
-        } catch (err) {
-            showAlert('registerAlert', 'Có lỗi xảy ra: ' + err.message, 'error');
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Xác nhận Đăng ký Chiến sĩ';
-        }
-    });
-}
-
-// ================= 3. CỔNG ĐỘI TRƯỞNG (ĐĂNG NHẬP & UPLOAD NHIỀU ẢNH) =================
+// ================= 2. CỔNG ĐỘI TRƯỞNG (ĐĂNG NHẬP, PHÂN QUYỀN & QUẢN LÝ BÀI VIẾT) =================
 const loginForm = document.getElementById('loginForm');
 const postActivityBox = document.getElementById('postActivityBox');
 const loginBox = document.getElementById('loginBox');
 
-// Kiểm tra trạng thái đăng nhập khi mở trang quan-tri.html
+async function loadAdminActivities(userEmail) {
+    const listContainer = document.getElementById('adminActivitiesList');
+    const countBadge = document.getElementById('postCountBadge');
+    if (!listContainer) return;
+
+    const isSuperAdmin = userEmail.toLowerCase() === SUPER_ADMIN_EMAIL;
+    const assignedTeam = EMAIL_TO_TEAM_MAP[userEmail.toLowerCase()];
+
+    const titleEl = document.getElementById('manageSectionTitle');
+    const descEl = document.getElementById('manageSectionDesc');
+    if (titleEl && descEl) {
+        if (isSuperAdmin) {
+            titleEl.textContent = 'Quản trị toàn bộ Hoạt động Chiến dịch';
+            descEl.textContent = 'Với quyền Ban Chỉ huy, bạn có thể xem và xóa bài viết của tất cả các đội hình';
+        } else {
+            titleEl.textContent = `Hoạt động đã đăng của ${assignedTeam || 'Đội hình'}`;
+            descEl.textContent = 'Bạn có thể kiểm tra và gỡ bỏ các bài viết do đội hình mình đã đăng tải';
+        }
+    }
+
+    let query = supabaseClient
+        .from('activities')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (!isSuperAdmin && assignedTeam) {
+        query = query.eq('team_name', assignedTeam);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+        listContainer.innerHTML = `<p class="empty-manage-text">Lỗi tải danh sách: ${error.message}</p>`;
+        return;
+    }
+
+    if (countBadge) {
+        countBadge.textContent = `${data ? data.length : 0} bài viết`;
+    }
+
+    if (!data || data.length === 0) {
+        listContainer.innerHTML = '<p class="empty-manage-text">Chưa có bài viết hoạt động nào được đăng tải.</p>';
+        return;
+    }
+
+    listContainer.innerHTML = '';
+    data.forEach(item => {
+        const imageUrls = parseImageUrls(item.image_url);
+        const dateObj = item.created_at ? new Date(item.created_at) : new Date();
+        const dateText = dateObj.toLocaleDateString('vi-VN');
+
+        const row = document.createElement('div');
+        row.className = 'admin-post-item';
+        row.innerHTML = `
+            <div class="admin-post-left">
+                <img src="${imageUrls[0]}" alt="${item.title}" class="admin-post-thumb">
+                <div class="admin-post-info">
+                    <span class="admin-post-team">${item.team_name}</span>
+                    <h5>${item.title}</h5>
+                    <div class="admin-post-meta">📅 ${dateText} &bull; 📷 ${imageUrls.length} hình ảnh</div>
+                </div>
+            </div>
+            <button type="button" class="btn-delete-post">🗑️ Xóa bài</button>
+        `;
+
+        const deleteBtn = row.querySelector('.btn-delete-post');
+        deleteBtn.addEventListener('click', () => handleDeleteActivity(item, imageUrls, deleteBtn, userEmail));
+
+        listContainer.appendChild(row);
+    });
+}
+
+async function handleDeleteActivity(item, imageUrls, btn, userEmail) {
+    const confirmed = confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn bài viết:\n"${item.title}" (${item.team_name}) không?`);
+    if (!confirmed) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Đang xóa...';
+
+    try {
+        const { error: dbError } = await supabaseClient
+            .from('activities')
+            .delete()
+            .eq('id', item.id);
+
+        if (dbError) throw dbError;
+
+        const fileNames = imageUrls
+            .map(url => url.split('/activity-images/')[1])
+            .filter(Boolean);
+
+        if (fileNames.length > 0) {
+            await supabaseClient.storage
+                .from('activity-images')
+                .remove(fileNames);
+        }
+
+        showAlert('manageAlert', `Đã xóa thành công bài viết "${item.title}"!`, 'success');
+        await loadAdminActivities(userEmail);
+
+    } catch (err) {
+        showAlert('manageAlert', 'Không thể xóa bài viết: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = '🗑️ Xóa bài';
+    }
+}
+
 async function checkAuthSession() {
     if (!loginBox || !postActivityBox) return;
     const { data: { session } } = await supabaseClient.auth.getSession();
+
     if (session) {
+        const userEmail = session.user.email;
+        const isSuperAdmin = userEmail.toLowerCase() === SUPER_ADMIN_EMAIL;
+        const assignedTeam = EMAIL_TO_TEAM_MAP[userEmail.toLowerCase()];
+
         loginBox.style.display = 'none';
         postActivityBox.style.display = 'block';
-        document.getElementById('userEmailDisplay').textContent = session.user.email;
+        document.getElementById('userEmailDisplay').textContent = userEmail;
+
+        const roleBadge = document.getElementById('roleBadge');
+        if (roleBadge) {
+            if (isSuperAdmin) {
+                roleBadge.textContent = 'Ban Chỉ huy (Toàn quyền)';
+                roleBadge.classList.add('super-admin');
+            } else {
+                roleBadge.textContent = 'Đội trưởng';
+                roleBadge.classList.remove('super-admin');
+            }
+        }
+
+        const teamSelect = document.getElementById('activityTeam');
+        if (teamSelect && assignedTeam) {
+            teamSelect.value = assignedTeam;
+        }
+
+        loadAdminActivities(userEmail);
     } else {
         loginBox.style.display = 'block';
         postActivityBox.style.display = 'none';
@@ -226,7 +299,6 @@ if (btnLogout) {
     });
 }
 
-// Xử lý Upload NHIỀU ảnh & Đăng hoạt động mới
 const activityForm = document.getElementById('activityForm');
 if (activityForm) {
     activityForm.addEventListener('submit', async (e) => {
@@ -248,7 +320,6 @@ if (activityForm) {
         const content = document.getElementById('activityContent').value.trim();
 
         try {
-            // 1. Upload lần lượt tất cả các ảnh đã chọn lên Supabase Storage
             const uploadedUrls = [];
             for (const file of files) {
                 const fileExt = file.name.split('.').pop();
@@ -267,7 +338,6 @@ if (activityForm) {
                 uploadedUrls.push(publicUrlData.publicUrl);
             }
 
-            // 2. Lưu danh sách URL ảnh (dạng chuỗi JSON) vào bảng activities
             const { error: dbError } = await supabaseClient
                 .from('activities')
                 .insert([{
@@ -282,6 +352,14 @@ if (activityForm) {
             showAlert('postAlert', `Đăng tải thành công hoạt động kèm ${files.length} hình ảnh!`, 'success');
             activityForm.reset();
 
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                const assignedTeam = EMAIL_TO_TEAM_MAP[session.user.email.toLowerCase()];
+                const teamSelect = document.getElementById('activityTeam');
+                if (teamSelect && assignedTeam) teamSelect.value = assignedTeam;
+                loadAdminActivities(session.user.email);
+            }
+
         } catch (err) {
             showAlert('postAlert', 'Lỗi khi đăng bài: ' + err.message, 'error');
         } finally {
@@ -291,7 +369,6 @@ if (activityForm) {
     });
 }
 
-// Khởi chạy tự động khi mở trang
 document.addEventListener('DOMContentLoaded', () => {
     loadActivities();
     checkAuthSession();

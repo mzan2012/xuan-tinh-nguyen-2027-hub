@@ -27,7 +27,7 @@
                 <a href="ban-chi-huy.html">Ban Chỉ huy</a>
                 <a href="doi-hinh.html">Các Đội hình</a>
                 <a href="quan-tri.html">Cổng Đội trưởng</a>
-                <a href="dang-ky.html" class="btn-cta">Đăng ký Chiến sĩ</a>
+                <!-- <a href="dang-ky.html" class="btn-cta">Đăng ký Chiến sĩ</a> -->
             </nav>
         </div>
     </header>
@@ -64,54 +64,79 @@
                 </form>
             </div>
 
-            <!-- ================= KHUNG 2: ĐĂNG BÀI HOẠT ĐỘNG (HIỆN KHI ĐÃ ĐĂNG NHẬP) ================= -->
-            <div id="postActivityBox" class="admin-card post-wrapper" style="display: none;">
-                <div class="admin-topbar">
-                    <div class="user-greeting">
-                        <h4>Xin chào, <span id="userEmailDisplay">Đội trưởng</span></h4>
-                        <p>Hoạt động sau khi đăng sẽ hiển thị trực tiếp ngoài Trang chủ</p>
+            <!-- ================= KHUNG 2: ĐĂNG BÀI & QUẢN LÝ BÀI VIẾT ================= -->
+            <div id="postActivityBox" class="admin-dashboard" style="display: none;">
+                
+                <!-- Khối Form đăng bài mới -->
+                <div class="admin-card post-wrapper">
+                    <div class="admin-topbar">
+                        <div class="user-greeting">
+                            <div class="greeting-header">
+                                <h4>Xin chào, <span id="userEmailDisplay">Đội trưởng</span></h4>
+                                <span id="roleBadge" class="role-badge">Đội trưởng</span>
+                            </div>
+                            <p>Hoạt động sau khi đăng sẽ hiển thị trực tiếp ngoài Trang chủ</p>
+                        </div>
+                        <button type="button" id="btnLogout" class="btn-logout">Đăng xuất</button>
                     </div>
-                    <button type="button" id="btnLogout" class="btn-logout">Đăng xuất</button>
+
+                    <div id="postAlert" class="alert-box"></div>
+
+                    <form id="activityForm">
+                        <div class="form-group">
+                            <label for="activityTeam">Đội hình thực hiện *</label>
+                            <select id="activityTeam" required>
+                                <option value="">-- Chọn đội hình của bạn --</option>
+                                <option value="Ban Chỉ huy Chiến dịch">Ban Chỉ huy Chiến dịch</option>
+                                <option value="Đội hình Thường trực Phường Linh Xuân">Đội hình Thường trực Phường Linh Xuân</option>
+                                <option value="Đội hình Thường trực Phường Hiệp Bình">Đội hình Thường trực Phường Hiệp Bình</option>
+                                <option value="Đội hình Thường trực Phường Tăng Nhơn Phú">Đội hình Thường trực Phường Tăng Nhơn Phú</option>
+                                <option value="Đội hình Thường trực Phường Phước Long">Đội hình Thường trực Phường Phước Long</option>
+                                <option value="Đội hình Hậu cần">Đội hình Hậu cần</option>
+                                <option value="Đội hình Phóng viên">Đội hình Phóng viên</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activityTitle">Tiêu đề hoạt động *</label>
+                            <input type="text" id="activityTitle" placeholder="Ví dụ: Ngày hội Nghìn bánh chưng xanh tại phường Linh Xuân" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activityImage">Hình ảnh hoạt động (Giữ phím Ctrl để chọn nhiều ảnh JPG, PNG) *</label>
+                            <div class="file-upload-box">
+                                <input type="file" id="activityImage" accept="image/*" multiple required>
+                                <span class="file-hint" id="fileCountHint">Chưa có ảnh nào được chọn (Hỗ trợ chọn nhiều ảnh cùng lúc)</span>
+                            </div>
+                            <div id="imagePreviewGrid" class="preview-grid"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="activityContent">Nội dung chi tiết hoạt động *</label>
+                            <textarea id="activityContent" rows="5" placeholder="Mô tả thời gian, địa điểm, ý nghĩa và các phần việc nổi bật của đội hình..." required></textarea>
+                        </div>
+
+                        <button type="submit" id="btnPublish" class="btn-primary-submit">Đăng tải Hoạt động lên Website</button>
+                    </form>
                 </div>
 
-                <div id="postAlert" class="alert-box"></div>
-
-                <form id="activityForm">
-                    <div class="form-group">
-                        <label for="activityTeam">Đội hình thực hiện *</label>
-                        <select id="activityTeam" required>
-                            <option value="">-- Chọn đội hình của bạn --</option>
-                            <option value="Ban Chỉ huy Chiến dịch">Ban Chỉ huy Chiến dịch</option>
-                            <option value="Đội hình Thường trực Phường Linh Xuân">Đội hình Thường trực Phường Linh Xuân</option>
-                            <option value="Đội hình Thường trực Phường Hiệp Bình">Đội hình Thường trực Phường Hiệp Bình</option>
-                            <option value="Đội hình Thường trực Phường Tăng Nhơn Phú">Đội hình Thường trực Phường Tăng Nhơn Phú</option>
-                            <option value="Đội hình Thường trực Phường Phước Long">Đội hình Thường trực Phường Phước Long</option>
-                            <option value="Đội hình Hậu cần">Đội hình Hậu cần</option>
-                            <option value="Đội hình Phóng viên">Đội hình Phóng viên</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="activityTitle">Tiêu đề hoạt động *</label>
-                        <input type="text" id="activityTitle" placeholder="Ví dụ: Ngày hội Nghìn bánh chưng xanh tại phường Linh Xuân" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="activityImage">Hình ảnh hoạt động (Giữ phím Ctrl để chọn nhiều ảnh JPG, PNG) *</label>
-                        <div class="file-upload-box">
-                            <input type="file" id="activityImage" accept="image/*" multiple required>
-                            <span class="file-hint" id="fileCountHint">Chưa có ảnh nào được chọn (Hỗ trợ chọn nhiều ảnh cùng lúc)</span>
+                <!-- Khối Danh sách quản lý & Xóa bài viết -->
+                <div class="admin-card manage-wrapper">
+                    <div class="manage-header">
+                        <div>
+                            <h3 id="manageSectionTitle">Danh sách Hoạt động đã đăng</h3>
+                            <p id="manageSectionDesc" class="manage-subtitle">Quản lý và gỡ bỏ các bài viết hiển thị trên Trang chủ</p>
                         </div>
-                        <div id="imagePreviewGrid" class="preview-grid"></div>
+                        <span id="postCountBadge" class="count-badge">0 bài viết</span>
                     </div>
 
-                    <div class="form-group">
-                        <label for="activityContent">Nội dung chi tiết hoạt động *</label>
-                        <textarea id="activityContent" rows="5" placeholder="Mô tả thời gian, địa điểm, ý nghĩa và các phần việc nổi bật của đội hình..." required></textarea>
-                    </div>
+                    <div id="manageAlert" class="alert-box"></div>
 
-                    <button type="submit" id="btnPublish" class="btn-primary-submit">Đăng tải Hoạt động lên Website</button>
-                </form>
+                    <div id="adminActivitiesList" class="admin-post-list">
+                        <p class="empty-manage-text">Đang tải danh sách bài viết...</p>
+                    </div>
+                </div>
+
             </div>
 
         </div>
@@ -131,7 +156,7 @@
                         <li><a href="index.html">Trang chủ</a></li>
                         <li><a href="ban-chi-huy.html">Ban Chỉ huy chiến dịch</a></li>
                         <li><a href="doi-hinh.html">Các Đội hình chuyên</a></li>
-                        <li><a href="dang-ky.html">Đăng ký Chiến sĩ</a></li>
+                        <!-- <li><a href="dang-ky.html">Đăng ký Chiến sĩ</a></li> -->
                     </ul>
                 </div>
                 <div class="footer-col">
@@ -149,9 +174,8 @@
         </div>
     </footer>
 
-    <script src="js/app.js"></script>
+ <script src="js/app.js"></script>
     <script>
-        // Hiển thị xem trước (preview) các ảnh đã chọn trước khi bấm đăng
         const imgInput = document.getElementById('activityImage');
         const previewGrid = document.getElementById('imagePreviewGrid');
         const fileCountHint = document.getElementById('fileCountHint');
